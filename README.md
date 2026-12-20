@@ -1,6 +1,6 @@
 # U.S. Drought Map, Week by Week
 
-An interactive viewer for the weekly [U.S. Drought Monitor](https://droughtmonitor.unl.edu/) maps. Drag the time slider or press Play to watch drought spread and recede across the country over the past year.
+An interactive viewer for the weekly [U.S. Drought Monitor](https://droughtmonitor.unl.edu/) maps into a single unified file up to mid December, 2026. One in a style consistent with the Drought Monitor itself, and one in a Google MUI inspired modern look. Drag the time slider or press Play to watch drought spread and recede across the country over the past year.
 
 ## Features
 
