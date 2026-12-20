@@ -1,4 +1,4 @@
-# U.S. Drought Map, Week by Week
+# U.S. Drought Map, Week by Week --> try it in Pages
 
 ![Project screenshot](dash.png)
 ![Project screenshot](dash-dark.png)
