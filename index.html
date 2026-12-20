@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>U.S. drought map, week by week</title>
+<meta name="claude:search" content="An interactive map viewer for the weekly U.S. Drought Monitor maps over the past year. Drag a time slider or press play to watch drought categories D0 to D4 spread and recede across the country, with a table of percent area and a stacked area chart for the lower 48. Two looks: a classic early-2000s science-website style with gray panels and a blue header, or a dark frosted-glass style. The dark view adds terrain shading for a relief look.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+<script>try{if(localStorage.getItem('skin')==='glass')document.documentElement.dataset.skin='glass'}catch(e){}</script>
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#16181c);--panel:light-dark(#f2f2f2,#1f2227);--line:light-dark(#999999,#4a4f57);
+--ink:light-dark(#000000,#e6e6e6);--mute:light-dark(#444444,#a9adb3);--bar:light-dark(#1d3f8f,#1d3f8f);
+--bar2:light-dark(#3a64c2,#2b4fa0);--link:light-dark(#0033cc,#8fb0ff);--sea:light-dark(#ffffff,#16181c);
+--land:light-dark(#ffffff,#2a2e35);--st:light-dark(#7a7a7a,#6b717a);
+--d0:#ffff00;--d1:#fcd37f;--d2:#ffaa00;--d3:#e60000;--d4:#730000}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Verdana,Geneva,Tahoma,sans-serif;overflow-x:clip}
+a{color:var(--link)}
+h1,h2{font-family:Verdana,Geneva,sans-serif;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+:root[data-skin=glass]{color-scheme:dark;
+--bg:#0a0f1e;--panel:rgba(255,255,255,.06);--line:rgba(255,255,255,.14);--ink:#eef2fb;--mute:#a7b2c8;
+--bar:#90caf9;--link:#90caf9;--sea:transparent;--land:#273044;--st:rgba(255,255,255,.28)}
+[data-skin=glass] body{font:15px/1.5 Roboto,system-ui,sans-serif;background:
+radial-gradient(900px 600px at 12% -5%,rgba(64,120,255,.35),transparent 60%),
+radial-gradient(800px 600px at 105% 20%,rgba(255,120,40,.22),transparent 60%),
+radial-gradient(900px 700px at 50% 110%,rgba(0,190,170,.20),transparent 60%),#0a0f1e;background-attachment:fixed;min-height:100vh}
+[data-skin=glass] h1,[data-skin=glass] h2{font-family:Roboto,system-ui,sans-serif}
+[data-skin=glass] .top{background:rgba(10,15,30,.45);backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);border-bottom:1px solid var(--line)}
+@media(min-width:900px){[data-skin=glass] .top{position:sticky;top:0;z-index:5}}
+[data-skin=glass] .top h1{font-size:22px;font-weight:500}
+[data-skin=glass] .top p{color:var(--mute);font-size:13px}
+[data-skin=glass] .skin{border:1px solid var(--line);border-radius:999px;overflow:hidden;background:rgba(255,255,255,.05)}
+[data-skin=glass] .skin button{font:500 13px Roboto,sans-serif;padding:4px 14px}
+[data-skin=glass] .skin button[aria-pressed=true]{background:#90caf9;color:#0a1a33}
+[data-skin=glass] .crumb{border:0;font-size:12px}
+[data-skin=glass] .wrap{gap:18px}
+[data-skin=glass] .box{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.12);border-radius:18px;
+backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);
+box-shadow:0 10px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.12);overflow:hidden}
+[data-skin=glass] .box h2{background:transparent;border-bottom:1px solid rgba(255,255,255,.08);font-weight:500;font-size:14px;padding:12px 16px;color:var(--mute)}
+[data-skin=glass] .box .in{padding:12px 16px}
+[data-skin=glass] .when{padding:12px 16px 0}
+[data-skin=glass] .when b{font-size:22px;font-weight:500}
+[data-skin=glass] #map{margin:4px 0}
+[data-skin=glass] #map .relief{mix-blend-mode:overlay}
+[data-skin=glass] .ter{display:flex}
+[data-skin=glass] .ctl{padding:10px 16px;gap:8px}
+[data-skin=glass] .ctl button,[data-skin=glass] .ctl select{font:500 14px Roboto,sans-serif;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);color:var(--ink);min-height:40px;min-width:44px;transition:background .15s}
+[data-skin=glass] .ctl button:hover{background:rgba(255,255,255,.14)}
+[data-skin=glass] .ctl select option{background:#1a2133}
+[data-skin=glass] #play{background:#90caf9;color:#0a1a33;border-color:transparent;min-width:92px;box-shadow:0 4px 18px rgba(144,202,249,.35)}
+[data-skin=glass] #play:hover{background:#b3dbfb}
+[data-skin=glass] .sl{padding:0 16px 14px}
+[data-skin=glass] .leg i,[data-skin=glass] #tb span{border-color:rgba(255,255,255,.3)!important;border-radius:4px}
+[data-skin=glass] table{font-size:13px}
+[data-skin=glass] th,[data-skin=glass] td{border:0;border-bottom:1px solid rgba(255,255,255,.08);padding:7px 6px}
+[data-skin=glass] thead th{background:transparent;color:var(--mute);font-weight:500}
+[data-skin=glass] .big{font-size:40px;font-weight:300;letter-spacing:-.5px}
+[data-skin=glass] .up{color:#ff8a80}[data-skin=glass] .dn{color:#69f0ae}
+[data-skin=glass] #chart .grid{stroke:rgba(255,255,255,.07)}
+[data-skin=glass] #chart text{font:12px Roboto,sans-serif}
+[data-skin=glass] #chart path{stroke:rgba(0,0,0,.35)}
+[data-skin=glass] #chart .cur{stroke:#fff}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--bar);color:#fff;border-bottom:3px solid var(--bar2)}
+.top div{max-width:1100px;margin:0 auto;padding:10px 14px}
+.top h1{font-size:20px;font-weight:bold;letter-spacing:0}
+.top p{margin:2px 0 0;font-size:12px;color:#dde6ff}
+.crumb{max-width:1100px;margin:0 auto;padding:6px 14px;font-size:12px;color:var(--mute);border-bottom:1px solid var(--line)}
+</style>
+<style>
+.top .row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
+.skin{display:flex;border:1px solid #9fb3e6}
+.skin button{font:12px Verdana,sans-serif;min-height:32px;padding:4px 12px;border:0;background:transparent;color:#fff;cursor:pointer}
+.skin button[aria-pressed=true]{background:#fff;color:var(--bar);font-weight:bold}
+.skin button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+</style>
+<div class="top"><div class="row">
+<div><h1>U.S. Drought Map, Week by Week</h1>
+<p>Weekly drought conditions, December 2025 – December 2026</p></div>
+<div class="skin" role="group" aria-label="Page style"><button id="skC" aria-pressed="true">Classic</button><button id="skG" aria-pressed="false">Dark glass</button></div>
+</div></div>
+<div class="crumb">Data: <a href="https://droughtmonitor.unl.edu/">U.S. Drought Monitor</a> (National Drought Mitigation Center, USDA, NOAA) &middot; maps released each Thursday</div>
+
+<style>
+.wrap{max-width:1100px;margin:0 auto;padding:12px 14px 24px;display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:14px}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.box{border:1px solid var(--line);background:var(--bg)}
+.box h2{font-size:13px;font-weight:bold;background:var(--panel);border-bottom:1px solid var(--line);padding:5px 8px}
+.box .in{padding:8px}
+#map{display:block;width:100%;height:auto;background:var(--sea)}
+#map .land{fill:var(--land)}
+#map .relief{pointer-events:none}
+#map .st{fill:none;stroke:var(--st);stroke-width:.6;stroke-linejoin:round}
+#map .nat{fill:none;stroke:var(--mute);stroke-width:.9}
+.c0{fill:var(--d0)}.c1{fill:var(--d1)}.c2{fill:var(--d2)}.c3{fill:var(--d3)}.c4{fill:var(--d4)}
+.when{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px;padding:8px 8px 0}
+.when b{font-size:18px}
+.when span{font-size:12px;color:var(--mute)}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px}
+.ctl button,.ctl select{font:13px Verdana,sans-serif;min-height:36px;min-width:40px;padding:4px 10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.ctl button:hover{background:light-dark(#e2e2e2,#2b2f35)}
+.ctl button:focus-visible,.ctl select:focus-visible,#slider:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+#play{min-width:76px;font-weight:bold}
+.ter{display:none;align-items:center;gap:6px;font-size:12px;cursor:pointer;min-height:36px;padding:0 4px}.ter input{width:18px;height:18px;margin:0;accent-color:var(--bar)}
+.spd{margin-left:auto;display:flex;align-items:center;gap:6px}.ctl label{font-size:12px;color:var(--mute)}
+.sl{padding:0 8px 10px}
+#slider{width:100%;height:32px;accent-color:var(--bar);margin:0}
+.ticks{display:flex;justify-content:space-between;font-size:11px;color:var(--mute)}
+#status{padding:40px 8px;text-align:center;color:var(--mute);font-size:13px}
+</style>
+<div class="wrap">
+<div>
+<div class="box">
+<h2>Drought Map</h2>
+<div class="when"><b id="date">Loading…</b><span id="sub"></span></div>
+<div id="status">Loading weekly maps… <span id="prog"></span></div>
+<svg id="map" role="img" aria-label="Map of drought categories across the United States for the selected week" hidden></svg>
+<div class="ctl">
+<button id="first" title="First week" aria-label="First week">|&lt;</button>
+<button id="prev" title="Previous week" aria-label="Previous week">&lt;</button>
+<button id="play">Play</button>
+<button id="next" title="Next week" aria-label="Next week">&gt;</button>
+<button id="last" title="Latest week" aria-label="Latest week">&gt;|</button>
+<label class="ter"><input type="checkbox" id="terrain" checked> Terrain</label>
+<span class="spd"><label for="speed">Speed</label>
+<select id="speed"><option value="900">Slow</option><option value="450" selected>Normal</option><option value="200">Fast</option></select></span>
+</div>
+<div class="sl">
+<input id="slider" type="range" min="0" max="51" value="51" step="1" aria-label="Week">
+<div class="ticks"><span id="t0"></span><span id="t1"></span></div>
+</div>
+</div>
+</div>
+
+<style>
+.leg{list-style:none;margin:0;padding:0}
+.leg li{display:flex;align-items:center;gap:8px;padding:3px 0;font-size:12px}
+.leg i{flex:none;width:22px;height:14px;border:1px solid #555}
+table{border-collapse:collapse;width:100%;font-size:12px}
+th,td{border:1px solid var(--line);padding:4px 6px;text-align:right}
+th:first-child,td:first-child{text-align:left}
+thead th{background:var(--panel)}
+.up{color:light-dark(#b00000,#ff7b7b)}.dn{color:light-dark(#006b1f,#6fd48a)}
+.big{font-size:28px;font-weight:bold;line-height:1.1}
+.note{font-size:11px;color:var(--mute);margin:6px 0 0}
+.side{display:grid;gap:14px;align-content:start}
+</style>
+<div class="side">
+<div class="box"><h2>Lower 48 in Drought</h2><div class="in">
+<div class="big" id="tot">—</div>
+<div style="font-size:12px" id="totch">&nbsp;</div>
+<p class="note">Share of the contiguous U.S. in D1 (moderate) drought or worse. D0 is "abnormally dry", not drought.</p>
+</div></div>
+<div class="box"><h2>Selected Week</h2><div class="in">
+<table>
+<thead><tr><th>Category</th><th>% area</th><th>Chg</th></tr></thead>
+<tbody id="tb"></tbody>
+</table>
+<p class="note">Cumulative: each row includes every worse category, the way the Drought Monitor reports it. Chg = change from previous week, in points.</p>
+</div></div>
+<div class="box"><h2>Legend</h2><div class="in">
+<ul class="leg">
+<li><i style="background:var(--d0)"></i>D0 Abnormally Dry</li>
+<li><i style="background:var(--d1)"></i>D1 Moderate Drought</li>
+<li><i style="background:var(--d2)"></i>D2 Severe Drought</li>
+<li><i style="background:var(--d3)"></i>D3 Extreme Drought</li>
+<li><i style="background:var(--d4)"></i>D4 Exceptional Drought</li>
+</ul>
+</div></div>
+</div>
+
+<style>
+.full{grid-column:1/-1}
+#chart{display:block;width:100%;height:240px;cursor:crosshair;touch-action:pan-y}
+#chart text{font:11px Verdana,sans-serif;fill:var(--mute)}
+#chart .ax{stroke:var(--line);stroke-width:1}
+#chart .grid{stroke:light-dark(#dddddd,#2f3339);stroke-width:1}
+#chart .cur{stroke:var(--ink);stroke-width:1.5}
+#tip{font-size:12px;color:var(--mute);min-height:18px}
+</style>
+<div class="box full"><h2>Percent of Lower 48 by Category, Past 52 Weeks</h2><div class="in">
+<svg id="chart" aria-label="Stacked area chart of percent area in each drought category over the past year"></svg>
+<div id="tip">Click or drag on the chart to jump to a week.</div>
+</div></div>
+
+<style>
+.about{font-size:12px;color:var(--mute)}
+.about p{margin:0 0 6px}
+</style>
+<div class="box full"><h2>About This Viewer</h2><div class="in about">
+<p>Maps are the official weekly U.S. Drought Monitor polygons, simplified so the full year loads quickly; fine details along borders are smoothed. Alaska, Hawaii and Puerto Rico are drawn as insets (not to scale).</p>
+<p>In the Dark glass view, terrain shading comes from the public-domain Natural Earth shaded-relief map (about 4 km detail) and is blended over the drought colors.</p>
+<p>Percentages were calculated here from the map polygons over the contiguous U.S. with an equal-area projection, so they can differ slightly from the Drought Monitor's published statistics. For official numbers see the <a href="https://droughtmonitor.unl.edu/DmData/TimeSeries.aspx">Drought Monitor time series</a>.</p>
+<p>This is a snapshot through the map valid December 15, 2026. Weeks of Feb 17 and Feb 24, 2026 come from the shapefile archive because their GeoJSON files were unavailable.</p>
+</div></div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+const COL=['var(--d0)','var(--d1)','var(--d2)','var(--d3)','var(--d4)'];
+const NAME=['D0–D4','D1–D4','D2–D4','D3–D4','D4'];
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONL=['January','February','March','April','May','June','July','August','September','October','November','December'];
+let D=null,i=0,timer=null,mapLayers=[],relief=null;
+const glass=()=>document.documentElement.dataset.skin==='glass';
+function setRelief(){if(!relief)return;relief.setAttribute('href','relief_overlay.jpg');relief.style.display=(glass()&&$('terrain').checked)?'':'none'}
+function setSkin(g){if(g)document.documentElement.dataset.skin='glass';else delete document.documentElement.dataset.skin;
+  $('skC').setAttribute('aria-pressed',String(!g));$('skG').setAttribute('aria-pressed',String(g));
+  try{localStorage.setItem('skin',g?'glass':'classic')}catch(e){}
+  setRelief();drawChart()}
+$('skC').onclick=()=>setSkin(false);$('skG').onclick=()=>setSkin(true);
+$('terrain').onchange=setRelief;
+if(glass()){$('skC').setAttribute('aria-pressed','false');$('skG').setAttribute('aria-pressed','true')}
+const fmtL=s=>`${MONL[+s.slice(4,6)-1]} ${+s.slice(6)}, ${s.slice(0,4)}`;
+const fmtS=s=>`${MON[+s.slice(4,6)-1]} ${+s.slice(6)}, ${s.slice(0,4)}`;
+const rel=s=>{const d=new Date(+s.slice(0,4),+s.slice(4,6)-1,+s.slice(6)+2);return `${MON[d.getMonth()]} ${d.getDate()}`};
+const cum=p=>[0,1,2,3,4].map(k=>p.slice(k).reduce((a,b)=>a+b,0));
+
+async function load(){
+  try{
+    const r=await fetch('drought.json');
+    if(!r.ok) throw new Error(r.status);
+    const rd=r.body.getReader();let got=0,chunks=[];
+    for(;;){const {done,value}=await rd.read();if(done)break;chunks.push(value);got+=value.length;$('prog').textContent=(got/1048576).toFixed(1)+' MB received';}
+    const txt=await new Blob(chunks).text();
+    D=JSON.parse(txt);
+  }catch(e){$('status').textContent='The map data could not be loaded. Try reloading the page.';return}
+  start();
+}
+
+function start(){
+  const svg=$('map');
+  svg.setAttribute('viewBox',`0 0 ${D.w} ${D.h}`);
+  const mk=(cls,d)=>{const p=document.createElementNS(NS,'path');p.setAttribute('class',cls);if(d)p.setAttribute('d',d);svg.appendChild(p);return p};
+  mk('land',D.nation);
+  mapLayers=[0,1,2,3,4].map(k=>mk('c'+k));
+  const defs=document.createElementNS(NS,'defs');const cp=document.createElementNS(NS,'clipPath');cp.id='landclip';
+  const cpp=document.createElementNS(NS,'path');cpp.setAttribute('d',D.nation);cp.appendChild(cpp);defs.appendChild(cp);svg.insertBefore(defs,svg.firstChild);
+  relief=document.createElementNS(NS,'image');relief.setAttribute('class','relief');relief.setAttribute('clip-path','url(#landclip)');
+  relief.setAttribute('width',D.w);relief.setAttribute('height',D.h);relief.setAttribute('preserveAspectRatio','none');
+  svg.appendChild(relief);setRelief();
+  mk('st',D.states);mk('nat',D.nation);
+  $('status').hidden=true;svg.hidden=false;
+  const n=D.dates.length;
+  $('slider').max=n-1;
+  $('t0').textContent=fmtS(D.dates[0]);$('t1').textContent=fmtS(D.dates[n-1]);
+  let saved=window.claude?.hot?.data;
+  i=(saved&&Number.isInteger(saved.i)&&saved.i<n)?saved.i:n-1;
+  window.claude?.hot?.snapshot?.(()=>({i}));
+  bind();drawChart();show(i);
+  new ResizeObserver(drawChart).observe($('chart'));
+}
+
+function show(k){
+  i=Math.max(0,Math.min(D.dates.length-1,k));
+  D.paths[i].forEach((d,c)=>mapLayers[c].setAttribute('d',d||''));
+  const ds=D.dates[i];
+  $('date').textContent='Valid '+fmtL(ds);
+  $('sub').textContent=`Week ${i+1} of ${D.dates.length} · released Thu ${rel(ds)}`;
+  $('slider').value=i;
+  const c=cum(D.pct[i]),pc=i>0?cum(D.pct[i-1]):null;
+  const tb=$('tb');tb.textContent='';
+  c.forEach((v,k)=>{
+    const tr=document.createElement('tr');
+    const a=document.createElement('td');a.innerHTML=`<span style="display:inline-block;width:10px;height:10px;border:1px solid #555;background:${COL[k]};margin-right:6px"></span>`;a.append(NAME[k]);
+    const b=document.createElement('td');b.textContent=v.toFixed(1);
+    const ch=document.createElement('td');
+    if(pc){const dlt=v-pc[k];ch.textContent=(dlt>0?'+':dlt<0?'−':'±')+Math.abs(dlt).toFixed(1);ch.className=dlt>0.05?'up':dlt<-0.05?'dn':''}else ch.textContent='—';
+    tr.append(a,b,ch);tb.appendChild(tr);
+  });
+  $('tot').textContent=c[1].toFixed(1)+'%';
+  if(pc){const dlt=c[1]-pc[1];const s=$('totch');s.textContent=`${dlt>=0?'Up':'Down'} ${Math.abs(dlt).toFixed(1)} points from the week before`;s.className=dlt>0.05?'up':dlt<-0.05?'dn':''}
+  else $('totch').textContent='First week in this series';
+  moveCursor();
+}
+
+function stop(){clearInterval(timer);timer=null;$('play').textContent='Play'}
+function play(){
+  if(timer){stop();return}
+  if(i>=D.dates.length-1) show(0);
+  $('play').textContent='Pause';
+  timer=setInterval(()=>{if(i>=D.dates.length-1){stop();return}show(i+1)},+$('speed').value);
+}
+function bind(){
+  $('slider').addEventListener('input',e=>{stop();show(+e.target.value)});
+  $('first').onclick=()=>{stop();show(0)};
+  $('last').onclick=()=>{stop();show(D.dates.length-1)};
+  $('prev').onclick=()=>{stop();show(i-1)};
+  $('next').onclick=()=>{stop();show(i+1)};
+  $('play').onclick=play;
+  $('speed').onchange=()=>{if(timer){stop();play()}};
+  document.addEventListener('keydown',e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowLeft'){stop();show(i-1);e.preventDefault()}
+    else if(e.key==='ArrowRight'){stop();show(i+1);e.preventDefault()}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'){play();e.preventDefault()}
+  });
+  const ch=$('chart');let down=false;
+  const pick=e=>{const g=ch._g;if(!g)return;const r=ch.getBoundingClientRect();const x=e.clientX-r.left;const k=Math.round((x-g.l)/g.dx);stop();show(k)};
+  ch.addEventListener('pointerdown',e=>{down=true;pick(e)});
+  ch.addEventListener('pointermove',e=>{if(down)pick(e);hover(e)});
+  addEventListener('pointerup',()=>down=false);
+  ch.addEventListener('pointerleave',()=>{$('tip').textContent='Click or drag on the chart to jump to a week.'});
+}
+function hover(e){
+  const ch=$('chart'),g=ch._g;if(!g)return;
+  const r=ch.getBoundingClientRect();const k=Math.round((e.clientX-r.left-g.l)/g.dx);
+  if(k<0||k>=D.dates.length)return;
+  const c=cum(D.pct[k]);
+  $('tip').textContent=`${fmtS(D.dates[k])}: D0–D4 ${c[0].toFixed(1)}%, D1–D4 ${c[1].toFixed(1)}%, D2–D4 ${c[2].toFixed(1)}%, D3–D4 ${c[3].toFixed(1)}%, D4 ${c[4].toFixed(1)}%`;
+}
+
+function drawChart(){
+  if(!D)return;
+  const ch=$('chart');const W=ch.clientWidth,H=ch.clientHeight;if(!W)return;
+  const n=D.dates.length,l=36,rpad=10,t=10,b=24;
+  const dx=(W-l-rpad)/(n-1);
+  const max=Math.max(80,Math.ceil(Math.max(...D.pct.map(p=>cum(p)[0]))/10)*10);
+  const y=v=>t+(H-t-b)*(1-v/max);
+  ch._g={l,dx};
+  let s='';
+  for(let v=0;v<=max;v+=20){s+=`<line class="grid" x1="${l}" x2="${W-rpad}" y1="${y(v)}" y2="${y(v)}"/><text x="${l-5}" y="${y(v)+4}" text-anchor="end">${v}%</text>`}
+  const C=D.pct.map(cum);
+  for(let k=0;k<5;k++){
+    let d='M'+C.map((c,j)=>`${(l+j*dx).toFixed(1)},${y(c[k]).toFixed(1)}`).join('L');
+    d+=`L${(l+(n-1)*dx).toFixed(1)},${y(0)}L${l},${y(0)}Z`;
+    s+=`<path d="${d}" fill="${COL[k]}" stroke="#555" stroke-width=".4"/>`;
+  }
+  let lastM=-1;
+  D.dates.forEach((ds,j)=>{const m=+ds.slice(4,6);if(m!==lastM&&j>0&&(W>520||m%3===1)){const x=l+j*dx;s+=`<line class="ax" x1="${x}" x2="${x}" y1="${y(0)}" y2="${y(0)+4}"/><text x="${x}" y="${H-6}" text-anchor="middle">${MON[m-1]}${m===1?" '"+ds.slice(2,4):''}</text>`}lastM=m});
+  s+=`<line class="ax" x1="${l}" x2="${W-rpad}" y1="${y(0)}" y2="${y(0)}"/><line class="ax" x1="${l}" x2="${l}" y1="${t}" y2="${y(0)}"/>`;
+  s+=`<line id="cur" class="cur" y1="${t}" y2="${y(0)}"/>`;
+  ch.innerHTML=s;
+  moveCursor();
+}
+function moveCursor(){const c=$('cur'),g=$('chart')._g;if(!c||!g)return;const x=g.l+i*g.dx;c.setAttribute('x1',x);c.setAttribute('x2',x)}
+
+if(window.claude?.hot?.ready) window.claude.hot.ready(()=>load()); else load();
+}
+</script>
+</body>
+</html>
